@@ -34,7 +34,7 @@ header h1{font-size:clamp(24px,3vw,30px);white-space:nowrap}header .logo{width:3
   <div class="wrap">
     <svg class="logo" width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="23.85 6" stroke-dashoffset="26.85"/><path d="M24 1v8M24 39v8M1 24h8M39 24h8" stroke="#fff" stroke-width="3"/><path d="M15 15h18L15 33h18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="square"/><circle cx="24" cy="24" r="2.8" fill="#14161a"/></svg>
     <h1>Zeix<span class="dt">.</span>Aim <em>PRO</em></h1>
-    <nav class="tabs" aria-label="Bölümler"><a href="#cevirici" id="tab-calc">Hassasiyet çevirici</a><a href="#aim" id="tab-aim">Aim antrenmanı</a><a href="#envanter" id="tab-inv">Envanter</a></nav>
+    <nav class="tabs" aria-label="Bölümler"><a href="#cevirici" id="tab-calc">Hassasiyet çevirici</a><a href="#aim" id="tab-aim">Aim antrenmanı</a><a href="#envanter" id="tab-inv">Envanter</a><a href="#admin" id="tab-adm" hidden>Admin</a></nav>
     <div class="acct"><span class="gold" id="goldpill" title="Gold"><i></i><b id="goldn">0</b></span><button type="button" id="acctb" class="acctb"><span class="av" id="acctav"></span><span id="acctn">Giriş yap</span></button>
       <div class="amenu" id="amenu" hidden><div id="amenuinfo"></div><button type="button" id="logoutb" class="btn">Çıkış yap</button></div></div>
   </div>
@@ -366,6 +366,41 @@ input[type=color]{padding:4px}
 </div>
 </main>
 
+<style>
+.admgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-block:28px 40px}
+@media(max-width:900px){.admgrid{grid-template-columns:minmax(0,1fr)}}
+.admgrid .wide{grid-column:1/-1}
+.admgrid h2{font-size:22px;margin-bottom:12px}
+.admbadge{display:inline-block;font-size:11px;font-weight:800;background:#f5c542;color:#14161a;padding:2px 6px;border-radius:5px;margin-inline-start:6px;letter-spacing:.03em}
+.atbl{width:100%;border-collapse:collapse;font-size:15px}
+.atbl th,.atbl td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.atbl th{font-size:13px;color:var(--mute);font-weight:600}
+.atbl td .btn{min-height:36px;padding:0 10px;font-size:13px;margin:2px}
+.arow{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.arow>div{flex:1;min-width:140px}
+.admgrid textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:13px/1.4 ui-monospace,monospace}
+.amsg{font-size:14px;color:#2fd3c3;min-height:1.2em;margin:6px 0 0}
+</style>
+<main class="wrap" id="v-adm" hidden>
+<div class="admgrid">
+  <section class="card wide"><h2>Admin paneli</h2><p style="margin:0;color:var(--mute)">Admin hesabında gold sınırsız ve bütün tabanca ile bıçak skinleri açık. Buradan bu tarayıcıdaki hesapları yönetebilirsin.</p></section>
+  <section class="card wide"><h2>Hesaplar</h2><div class="scroll"><table class="atbl stack"><thead><tr><th>Kullanıcı</th><th>Gold</th><th>Skin</th><th>Antrenman</th><th>İşlemler</th></tr></thead><tbody id="admusers"></tbody></table></div><p class="amsg" id="admmsg1"></p></section>
+  <section class="card"><h2>Gold ver</h2>
+    <div class="arow"><div><label for="admu">Hesap</label><select id="admu"></select></div><div><label for="admg">Gold</label><input id="admg" type="number" min="0" step="100" value="1000" inputmode="numeric"></div></div>
+    <div class="arow" style="margin:0"><button class="btn pri" type="button" id="admadd">Ekle</button><button class="btn" type="button" id="admset">Bu değere ayarla</button></div><p class="amsg" id="admmsg2"></p></section>
+  <section class="card"><h2>Şifre sıfırla</h2>
+    <div class="arow"><div><label for="admpu">Hesap</label><select id="admpu"></select></div><div><label for="admpw">Yeni şifre</label><input id="admpw" type="password" autocomplete="new-password"></div></div>
+    <button class="btn pri" type="button" id="admpwb">Şifreyi değiştir</button><p class="amsg" id="admmsg3"></p></section>
+  <section class="card"><h2>Kendi verilerim</h2>
+    <div class="arow" style="margin:0"><button class="btn" type="button" data-adm="rbest">Skorlarımı sıfırla</button><button class="btn" type="button" data-adm="rsf">Sens testi sonucunu sil</button><button class="btn" type="button" data-adm="rxh">Nişangahı sıfırla</button></div><p class="amsg" id="admmsg4"></p></section>
+  <section class="card"><h2>Yedekle / geri yükle</h2>
+    <p class="note" style="margin-top:0">Bütün hesaplar ve ilerlemeler bu tarayıcıda. Başka bir bilgisayara taşımak için yedeği kopyala, oradaki admin panelinde geri yükle.</p>
+    <div class="arow"><button class="btn" type="button" id="admexp">Yedeği oluştur ve kopyala</button></div>
+    <textarea id="admdata" placeholder="Yedek burada görünür. Geri yüklemek için yedeği buraya yapıştır." spellcheck="false"></textarea>
+    <div class="arow" style="margin:8px 0 0"><button class="btn" type="button" id="admimp">Geri yükle</button></div><p class="amsg" id="admmsg5"></p></section>
+</div>
+</main>
+
 <div class="modal" id="loginm" hidden role="dialog" aria-modal="true" aria-labelledby="logint">
   <form id="loginf" novalidate>
     <svg width="56" height="56" viewBox="0 0 48 48" style="justify-self:center" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#ff4d5a"/><circle cx="24" cy="24" r="16" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="19 6" stroke-dashoffset="22"/><path d="M15 15h18L15 33h18" fill="none" stroke="#fff" stroke-width="4"/><circle cx="24" cy="24" r="2.8" fill="#14161a"/></svg>
@@ -456,10 +491,10 @@ calc();
 
 /* ---------- Görünüm yönlendirme ---------- */
 function route(){
-  const h=location.hash,aim=h==='#aim',inv=h==='#envanter',calc=!aim&&!inv;
-  $('v-calc').hidden=!calc;$('v-aim').hidden=!aim;$('v-inv').hidden=!inv;
-  $('tab-calc').toggleAttribute('aria-current',calc);$('tab-aim').toggleAttribute('aria-current',aim);$('tab-inv').toggleAttribute('aria-current',inv);
-  if(inv)renderInv();$('goldpill').style.visibility=aim?'hidden':'';
+  const h=location.hash,aim=h==='#aim',inv=h==='#envanter',adm=h==='#admin'&&IS_ADMIN,calc=!aim&&!inv&&!adm;
+  $('v-calc').hidden=!calc;$('v-aim').hidden=!aim;$('v-inv').hidden=!inv;$('v-adm').hidden=!adm;
+  $('tab-calc').toggleAttribute('aria-current',calc);$('tab-aim').toggleAttribute('aria-current',aim);$('tab-inv').toggleAttribute('aria-current',inv);$('tab-adm').toggleAttribute('aria-current',adm);
+  if(inv)renderInv();if(adm)renderAdm();$('goldpill').style.visibility=aim?'hidden':'';
   if(aim){drawPrev();if(!$('tsens').value&&SENS){$('tgame').value=SENS.id;$('tsens').value=SENS.s;$('tgame').dispatchEvent(new Event('input'))}sizeCv();upd()}
 }
 
@@ -591,6 +626,9 @@ const ro=new ResizeObserver(()=>sizeCv());
 
 let CUR='';try{CUR=JSON.parse(localStorage.getItem('zeix-acct')||'{}').user||''}catch(e){}
 const K=n=>CUR?`u:${CUR}:${n}`:n;
+/* ADMIN: bu kullanıcı adlarıyla giriş yapan hesap admin olur (küçük harfle yaz) */
+const ADMINS=['salih','salihkulec'];
+const IS_ADMIN=!!CUR&&ADMINS.includes(CUR);
 let best={};try{best=JSON.parse(localStorage.getItem(K('aimbest2'))||'{}')}catch(e){}
 let hist={};try{hist=JSON.parse(localStorage.getItem(K('aimhist'))||'{}')}catch(e){}
 function saveBest(){try{localStorage.setItem(K('aimbest2'),JSON.stringify(best));localStorage.setItem(K('aimhist'),JSON.stringify(hist))}catch(e){}}
@@ -821,11 +859,11 @@ const WLIST=[{id:'pistol',n:'Standart tabanca',d:'Tuş 2 · 12 mermi'},{id:'knif
 let INV={runs:0,gold:0,owned:[],eq:{pistol:'def',knife:'k_def'}};try{const o=JSON.parse(localStorage.getItem(K('zeix-inv'))||'{}');Object.assign(INV,o);INV.eq={pistol:'def',knife:'k_def',...(o.eq||{})};INV.owned=INV.owned||[]}catch(e){}
 const saveInv=()=>{try{localStorage.setItem(K('zeix-inv'),JSON.stringify(INV))}catch(e){}showGold()};
 const priceOf=k=>k.free?0:PRICE[k.r];
-const owns=k=>!!k.free||INV.owned.includes(k.id);
+const owns=k=>IS_ADMIN||!!k.free||INV.owned.includes(k.id);
 const SKIN=()=>SKINS.find(x=>x.id===INV.eq.pistol&&owns(x))||SKINS[0];
 const KSKIN=()=>KSKINS.find(x=>x.id===INV.eq.knife&&owns(x))||KSKINS[0];
 function addGold(n){INV.gold=(INV.gold|0)+Math.max(0,Math.round(n));saveInv()}
-function showGold(){$('goldn').textContent=(INV.gold|0).toLocaleString('tr-TR');const g=$('invgold');if(g)g.textContent=(INV.gold|0).toLocaleString('tr-TR')}
+function showGold(){const t=IS_ADMIN?'∞':(INV.gold|0).toLocaleString('tr-TR');$('goldn').textContent=t;const g=$('invgold');if(g)g.textContent=t}
 function drawKnife(c,x,y,s,rot,sk,nh){
   const[bl,ed,hd,ac]=sk.pal;c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);
   const R=(a,b,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(a,b,w,h,r):c.rect(a,b,w,h)};
@@ -904,7 +942,7 @@ function renderInv(){
   $('wlist').innerHTML=WLIST.map(w=>{const ok=w.id==='pistol'||w.id==='knife';const ic=w.id==='knife'?'<path d="M2 14L20 3l3 3-15 9z" fill="CL"/><rect x="21" y="2" width="7" height="4" rx="1" transform="rotate(35 24 4)" fill="CL"/>':'<path d="M2 4h20v5h-8l-2 7H7l1-7H2z" fill="CL"/>';return `<button type="button" data-w="${w.id}" ${!ok?'disabled':''} ${w.id===invW?'aria-current="true"':''}><span class="wi"><svg width="30" height="18" viewBox="0 0 30 18">${ic.replaceAll('CL',ok?'#ff4d5a':'#56626f')}</svg></span><span><b>${w.n}</b><small>${w.d}</small></span></button>`}).join('');
   const L=invW==='knife'?KSKINS:SKINS,eqId=invW==='knife'?KSKIN().id:SKIN().id;
   $('skt').textContent=(invW==='knife'?'Bıçak':'Standart tabanca')+' · skinler';
-  $('invst').innerHTML=`<div><b style="display:flex;align-items:center;gap:6px"><span class="coin"></span><span id="invgold">${(INV.gold|0).toLocaleString('tr-TR')}</span></b>gold</div><div><b>${L.filter(owns).length}/${L.length}</b>sahip olunan</div><div><b>${INV.runs}</b>tamamlanan antrenman</div>`;
+  $('invst').innerHTML=`<div><b style="display:flex;align-items:center;gap:6px"><span class="coin"></span><span id="invgold">${IS_ADMIN?'∞':(INV.gold|0).toLocaleString('tr-TR')}</span></b>gold</div><div><b>${L.filter(owns).length}/${L.length}</b>sahip olunan</div><div><b>${INV.runs}</b>tamamlanan antrenman</div>`;
   $('skins').innerHTML=L.map(k=>{const o=owns(k),eq=eqId===k.id,p=priceOf(k),can=(INV.gold|0)>=p;
     const btn=eq?`<button class="btn pri" type="button" disabled>Kuşanıldı</button>`:o?`<button class="btn" type="button" data-eq="${k.id}">Kuşan</button>`:pend===k.id?`<button class="btn pri" type="button" data-buy="${k.id}">Onayla · ${p} gold</button>`:`<button class="btn" type="button" data-ask="${k.id}" ${can?'':'disabled'}><span class="coin" style="width:14px;height:14px;vertical-align:-2px"></span> ${p.toLocaleString('tr-TR')}</button>`;
     return `<div class="sk${o?'':' lock'}${eq?' eq':''}"><canvas data-k="${k.id}"></canvas><div class="bd"><span class="rar" style="color:${RAR[k.r][1]}">${RAR[k.r][0]}</span><b>${k.n}</b>${o?'':can?'':`<span class="req">${(p-(INV.gold|0)).toLocaleString('tr-TR')} gold daha lazım</span>`}${btn}</div></div>`}).join('');
@@ -951,7 +989,7 @@ $('loginf').addEventListener('submit',async e=>{
 });
 function renderAcct(){
   const av=$('acctav'),U=USERS(),me=CUR&&U[CUR];
-  if(me){$('acctn').textContent=me.n;av.textContent=me.n[0].toLocaleUpperCase('tr-TR');$('amenuinfo').textContent=`${me.n} olarak giriş yaptın. İlerlemen bu hesaba kaydediliyor.`}
+  if(me){$('acctn').innerHTML=esc(me.n)+(IS_ADMIN?'<span class="admbadge">ADMIN</span>':'');av.textContent=me.n[0].toLocaleUpperCase('tr-TR');$('amenuinfo').textContent=`${me.n} olarak giriş yaptın.${IS_ADMIN?' Admin hesabı: sınırsız gold, bütün skinler açık.':' İlerlemen bu hesaba kaydediliyor.'}`}
   else{$('acctn').textContent='Giriş yap';av.textContent='→'}
 }
 $('acctb').onclick=e=>{e.stopPropagation();if(!(CUR&&USERS()[CUR])){lsetMode('in');$('loginm').hidden=false;$('uname').focus()}else $('amenu').hidden=!$('amenu').hidden};
@@ -960,6 +998,41 @@ $('logoutb').onclick=()=>setUser('');
 $('loginclose').onclick=()=>{$('loginm').hidden=true};
 $('loginm').addEventListener('click',e=>{if(e.target.id==='loginm')$('loginm').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('loginm').hidden=true});
+
+/* admin paneli */
+const ukey=(u,n)=>u?`u:${u}:${n}`:n;
+const rdInv=u=>{try{return JSON.parse(localStorage.getItem(ukey(u,'zeix-inv'))||'{}')}catch(e){return{}}};
+const wrInv=(u,o)=>{try{localStorage.setItem(ukey(u,'zeix-inv'),JSON.stringify(o))}catch(e){}};
+const admMsg=(n,t)=>{const m=$('admmsg'+n);if(m){m.textContent=t;clearTimeout(m._t);m._t=setTimeout(()=>m.textContent='',4000)}};
+let admDel=null,admImp=false;
+function admAccounts(){const U=USERS();return[['','Misafir (giriş yapmamış)'],...Object.entries(U).map(([k,v])=>[k,v.n])]}
+function renderAdm(){
+  if(!IS_ADMIN)return;
+  const U=USERS(),acc=admAccounts(),all=SKINS.length+KSKINS.length;
+  $('admusers').innerHTML=acc.map(([k,n])=>{const o=rdInv(k),me=k===CUR,adm=ADMINS.includes(k)&&k;const sk=adm?all:(SKINS.filter(x=>x.free||(o.owned||[]).includes(x.id)).length+KSKINS.filter(x=>x.free||(o.owned||[]).includes(x.id)).length);
+    return `<tr><td><b>${esc(n)}</b>${adm?'<span class="admbadge">ADMIN</span>':''}${me?' <small style="color:var(--mute)">(sen)</small>':''}${U[k]?.t?`<br><small style="color:var(--mute)">${new Date(U[k].t).toLocaleDateString('tr-TR')}</small>`:''}</td>
+    <td>${adm?'∞':(o.gold|0).toLocaleString('tr-TR')}</td><td>${sk}/${all}</td><td>${o.runs|0}</td>
+    <td>${adm?'':`<button class="btn" type="button" data-ua="g1000" data-u="${esc(k)}">+1000 gold</button><button class="btn" type="button" data-ua="skins" data-u="${esc(k)}">Tüm skinler</button><button class="btn" type="button" data-ua="reset" data-u="${esc(k)}">Envanteri sıfırla</button>`}${k&&!me?`<button class="btn${admDel===k?' pri':''}" type="button" data-ua="del" data-u="${esc(k)}">${admDel===k?'Emin misin? Sil':'Hesabı sil'}</button>`:''}</td></tr>`}).join('');
+  const opts=acc.filter(([k])=>!(ADMINS.includes(k)&&k)).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
+  const keep=$('admu').value;$('admu').innerHTML=opts;if([...$('admu').options].some(o=>o.value===keep))$('admu').value=keep;
+  const keep2=$('admpu').value;$('admpu').innerHTML=acc.filter(([k])=>k).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');if([...$('admpu').options].some(o=>o.value===keep2))$('admpu').value=keep2;
+}
+$('admusers').addEventListener('click',e=>{const b=e.target.closest('[data-ua]');if(!b)return;const u=b.dataset.u,a=b.dataset.ua,o=rdInv(u),n=(admAccounts().find(x=>x[0]===u)||[])[1]||u;
+  if(a==='g1000'){o.gold=(o.gold|0)+1000;wrInv(u,o);admMsg(1,`${n} hesabına 1000 gold eklendi.`)}
+  else if(a==='skins'){o.owned=[...new Set([...(o.owned||[]),...SKINS.map(x=>x.id),...KSKINS.map(x=>x.id)])];wrInv(u,o);admMsg(1,`${n} hesabının bütün skinleri açıldı.`)}
+  else if(a==='reset'){wrInv(u,{runs:o.runs|0,gold:0,owned:[],eq:{pistol:'def',knife:'k_def'}});admMsg(1,`${n} hesabının gold ve skinleri sıfırlandı.`)}
+  else if(a==='del'){if(admDel!==u){admDel=u;renderAdm();return}const U=USERS();delete U[u];saveUsers(U);for(const k of SKEYS)localStorage.removeItem(ukey(u,k));admDel=null;admMsg(1,`${n} hesabı silindi.`)}
+  if(a!=='del')admDel=null;renderAdm()});
+function admGold(set){const u=$('admu').value,v=Math.max(0,Math.round(+$('admg').value||0)),o=rdInv(u),n=$('admu').selectedOptions[0]?.textContent||'';o.gold=set?v:(o.gold|0)+v;wrInv(u,o);admMsg(2,set?`${n}: gold ${v.toLocaleString('tr-TR')} yapıldı.`:`${n}: ${v.toLocaleString('tr-TR')} gold eklendi.`);renderAdm()}
+$('admadd').onclick=()=>admGold(false);$('admset').onclick=()=>admGold(true);
+$('admpwb').onclick=async()=>{const u=$('admpu').value,pw=$('admpw').value;if(!u)return admMsg(3,'Önce bir hesap seç.');if(pw.length<4)return admMsg(3,'Şifre en az 4 karakter olmalı.');const U=USERS();if(!U[u])return;const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');U[u].salt=salt;U[u].h=await hashPw(salt,pw);saveUsers(U);$('admpw').value='';admMsg(3,`${U[u].n} hesabının şifresi değiştirildi.`)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b||!IS_ADMIN)return;const a=b.dataset.adm;
+  if(a==='rbest'){best={};hist={};saveBest();showBest();renderPlan();admMsg(4,'Skorların sıfırlandı.')}
+  else if(a==='rsf'){sfLast=null;try{localStorage.removeItem(K('zeix-sf'))}catch(e){}renderSFCard();showBest();admMsg(4,'Sens testi sonucu silindi.')}
+  else if(a==='rxh'){$('xreset').click();admMsg(4,'Nişangah varsayılana döndü.')}});
+$('admexp').onclick=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(zeix-|aimbest2|aimhist|u:)/.test(k))d[k]=localStorage.getItem(k)}const t=JSON.stringify({zeix:1,d});$('admdata').value=t;navigator.clipboard?.writeText(t).then(()=>admMsg(5,'Yedek kopyalandı.')).catch(()=>admMsg(5,'Yedek kutuda; elle kopyala.'))};
+$('admimp').onclick=()=>{let o;try{o=JSON.parse($('admdata').value)}catch(e){return admMsg(5,'Bu geçerli bir yedek değil.')}if(!o||o.zeix!==1||typeof o.d!=='object')return admMsg(5,'Bu geçerli bir yedek değil.');if(!admImp){admImp=true;$('admimp').textContent='Emin misin? Mevcut veriler değişecek';$('admimp').classList.add('pri');return}for(const[k,v]of Object.entries(o.d))if(/^(zeix-|aimbest2|aimhist|u:)/.test(k)&&typeof v==='string')try{localStorage.setItem(k,v)}catch(e){}location.reload()};
+$('tab-adm').hidden=!IS_ADMIN;
 
 /* sahne durumu */
 const S={run:false,phase:'idle',yaw:0,pitch:0,T:[],mode:'grid',t:0,cd:0,hits:0,shots:0,exp:0,kills:0,on:0,tot:0,rt:[],wait:0,queue:[],res:{},locked:false,ax:0,ay:0,flash:0,vt:0,isPlan:false,total:0,slot:'pistol',sw:0,mul:1,pts:0,hs:0,hsT:0,ammo:12,reload:0,last:-9,kick:0,muz:0};
